@@ -5,24 +5,23 @@ from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from Head.Mouth import speak
 
 
+# Download NLTK Resources
 
-# Download NLTK resources
 def download_nltk():
     resources = {
         "punkt": "tokenizers/punkt",
         "punkt_tab": "tokenizers/punkt_tab",
-        "stopwords": "corpora/stopwords"
+        "stopwords": "corpora/stopwords",
     }
 
-    for resource_name, resource_path in resources.items():
+    for name, path in resources.items():
         try:
-            nltk.data.find(resource_path)
+            nltk.data.find(path)
         except LookupError:
-            print(f"[INFO] Downloading {resource_name}...")
-            nltk.download(resource_name)
+            print(f"[INFO] Downloading {name}...")
+            nltk.download(name)
 
 
 download_nltk()
@@ -34,45 +33,61 @@ download_nltk()
 def load_dataset(file_path):
     dataset = []
 
-    with open(file_path, "r", encoding="utf-8") as file:
+    with open(file_path, "r", encoding="utf-8", errors="replace") as file:
         for line in file:
+
             line = line.strip()
 
-            if "=" in line and not line.startswith("#"):
-                question, answer = line.split("=", 1)
+            if not line:
+                continue
 
-                dataset.append({
+            if line.startswith("#"):
+                continue
+
+            if "=" not in line:
+                continue
+
+            question, answer = line.split("=", 1)
+
+            dataset.append(
+                {
                     "question": question.strip().lower(),
-                    "answer": answer.strip()
-                })
+                    "answer": answer.strip(),
+                }
+            )
 
     return dataset
 
 
 
-# Preprocess Text
+# Preprocess
 
 stop_words = set(stopwords.words("english"))
 stemmer = PorterStemmer()
 
 
 def preprocess_text(text):
+
     tokens = word_tokenize(text.lower())
 
-    filtered = [
+    tokens = [
         stemmer.stem(word)
         for word in tokens
         if word.isalnum() and word not in stop_words
     ]
 
-    return " ".join(filtered)
+    return " ".join(tokens)
 
 
 
 # Train TF-IDF
 
 def train_tfidf_vectorizer(dataset):
-    corpus = [preprocess_text(item["question"]) for item in dataset]
+
+    corpus = []
+
+    for item in dataset:
+        corpus.append(preprocess_text(item["question"]))
 
     vectorizer = TfidfVectorizer()
 
@@ -82,30 +97,51 @@ def train_tfidf_vectorizer(dataset):
 
 
 
-# Find Best Answer
+# Find Best Match
 
-def get_answer(question, vectorizer, X, dataset, threshold=0.35):
-    processed = preprocess_text(question)
+def get_answer(question, vectorizer, X, dataset, threshold=0.6, min_known_ratio=0.5):
 
-    question_vector = vectorizer.transform([processed])
+    processed_question = preprocess_text(question)
+    tokens = processed_question.split()
+
+    # ---- Out-of-vocabulary check ----
+
+    vocab = vectorizer.vocabulary_
+    known_tokens = [t for t in tokens if t in vocab]
+
+    known_ratio = (len(known_tokens) / len(tokens)) if tokens else 0.0
+
+    if tokens and known_ratio < min_known_ratio:
+        print(f"Known word ratio  : {known_ratio:.2f} (too many unknown words)")
+        return None
+
+    # ---- Similarity check ----
+    question_vector = vectorizer.transform([processed_question])
 
     similarities = cosine_similarity(question_vector, X)
 
     best_index = similarities.argmax()
 
-    score = similarities[0][best_index]
+    similarity = similarities[0][best_index]
 
-    print(f"Similarity Score : {score:.3f}")
+    matched_question = dataset[best_index]["question"]
 
-    if score < threshold:
-        return "Sorry, I don't know the answer to that yet."
+    print(f"Similarity Score : {similarity:.3f}")
+    print(f"Matched Question : {matched_question}")
+
+    if similarity < threshold:
+        return None
 
     return dataset[best_index]["answer"]
 
 
 
 # Initialize Brain
-dataset_path = r"C:\Users\Smart Resource\OneDrive\Desktop\Jarvis\Jarvis\Data\Brain_Data\qna_data.txt"
+
+dataset_path = (
+    r"C:\Users\Smart Resource\OneDrive\Desktop\Jarvis"
+    r"\Jarvis\Data\Brain_Data\qna_data.txt"
+)
 
 print("[INFO] Loading brain...")
 
@@ -121,27 +157,17 @@ print("[INFO] Brain is ready!\n")
 
 
 
-# Jarvis Mind
+# Public Function
 
 def mind(text):
-    answer = get_answer(text, vectorizer, X, dataset)
+    """
+    Returns answer if found.
+    Returns None if no answer exists.
+    """
 
-    print("Jarvis:", answer)
-
-    speak(answer)
-
-
-
-# Test
-
-if __name__ == "__main__":
-
-    while True:
-        user = input("You: ")
-
-        if user.lower() in ["exit", "quit", "bye"]:
-            speak("Goodbye!")
-            print("Jarvis: Goodbye!")
-            break
-
-        mind(user)
+    return get_answer(
+        text,          # positional -> fills "question" parameter
+        vectorizer,
+        X,
+        dataset,
+    )
