@@ -4,14 +4,16 @@ import time
 import traceback
 import webbrowser
 import wikipedia
+from colorama import Fore, init
 
 from Head.Mouth import speak
 from training_model.model import mind
 
+init(autoreset=True)
 
-# ======================================================
+
 # Q&A File
-# ======================================================
+
 
 qa_file_path = (
     r"C:\Users\Smart Resource\OneDrive\Desktop\Jarvis"
@@ -19,9 +21,9 @@ qa_file_path = (
 )
 
 
-# ======================================================
+
 # Load Existing Q&A
-# ======================================================
+
 
 def load_qa_data(file_path):
 
@@ -53,9 +55,8 @@ def load_qa_data(file_path):
 qa_dict = load_qa_data(qa_file_path)
 
 
-# ======================================================
 # Save Q&A
-# ======================================================
+
 
 def save_qa_data(file_path, qa_dict):
 
@@ -65,9 +66,8 @@ def save_qa_data(file_path, qa_dict):
             file.write(f"{question} = {answer}\n")
 
 
-# ======================================================
 # Animated Printing
-# ======================================================
+
 
 def print_animated_message(message):
 
@@ -79,9 +79,9 @@ def print_animated_message(message):
     print()
 
 
-# ======================================================
+
 # Google Search
-# ======================================================
+
 
 def google_search(query):
 
@@ -95,7 +95,6 @@ def google_search(query):
 
     if not query:
         speak("I didn't understand.")
-        print("I didn't understand.")
         return
 
     url = "https://www.google.com/search?q=" + query
@@ -104,13 +103,13 @@ def google_search(query):
 
     message = f"I couldn't find that in my brain. I opened Google for {query}."
 
-    print(message)
+    print(Fore.BLUE + f"[BRAIN] {message}")
     speak(message)
 
 
-# ======================================================
+
 # Wikipedia Search
-# ======================================================
+
 
 def wiki_search(prompt):
 
@@ -148,7 +147,7 @@ def wiki_search(prompt):
 
         message = "There are multiple results. Please be more specific."
 
-        print(message)
+        print(Fore.RED + f"[BRAIN] {message}")
         speak(message)
 
     except wikipedia.exceptions.PageError:
@@ -157,14 +156,14 @@ def wiki_search(prompt):
 
     except Exception as e:
 
-        print("Wikipedia Error:", e)
+        print(Fore.RED + f"[BRAIN] Wikipedia Error: {e}")
 
         google_search(search_prompt)
 
 
-# ======================================================
+
 # Main Brain
-# ======================================================
+
 
 def brain(text):
 
@@ -196,15 +195,15 @@ def brain(text):
 
     except Exception as e:
 
-        print("Brain Error:", e)
+        print(Fore.RED + f"[BRAIN] Error: {e}")
         traceback.print_exc()   # shows the full stack trace instead of hiding real bugs
 
         wiki_search(text)
 
 
-# ======================================================
+
 # Testing
-# ======================================================
+
 
 if __name__ == "__main__":
 
@@ -216,7 +215,7 @@ if __name__ == "__main__":
 
             speak("Goodbye.")
 
-            print("Jarvis : Goodbye.")
+            print(Fore.BLUE + "Jarvis : Goodbye.")
 
             break
 
