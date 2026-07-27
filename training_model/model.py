@@ -4,7 +4,9 @@ from nltk.corpus import stopwords
 from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from colorama import Fore, init
 
+init(autoreset=True)
 
 
 # Download NLTK Resources
@@ -20,7 +22,6 @@ def download_nltk():
         try:
             nltk.data.find(path)
         except LookupError:
-            print(f"[INFO] Downloading {name}...")
             nltk.download(name)
 
 
@@ -62,7 +63,10 @@ def load_dataset(file_path):
 
 # Preprocess
 
-stop_words = set(stopwords.words("english"))
+stop_words = set(stopwords.words("english")) - {
+    "who", "what", "when", "where", "why", "how", "which",
+    "you", "your", "yours", "is", "are", "am", "do", "does",
+}
 stemmer = PorterStemmer()
 
 
@@ -112,7 +116,6 @@ def get_answer(question, vectorizer, X, dataset, threshold=0.6, min_known_ratio=
     known_ratio = (len(known_tokens) / len(tokens)) if tokens else 0.0
 
     if tokens and known_ratio < min_known_ratio:
-        print(f"Known word ratio  : {known_ratio:.2f} (too many unknown words)")
         return None
 
     # ---- Similarity check ----
@@ -126,8 +129,7 @@ def get_answer(question, vectorizer, X, dataset, threshold=0.6, min_known_ratio=
 
     matched_question = dataset[best_index]["question"]
 
-    print(f"Similarity Score : {similarity:.3f}")
-    print(f"Matched Question : {matched_question}")
+    print(Fore.CYAN + f"[MODEL] Similarity {similarity:.3f} -> matched \"{matched_question}\"")
 
     if similarity < threshold:
         return None
@@ -143,17 +145,11 @@ dataset_path = (
     r"\Jarvis\Data\Brain_Data\qna_data.txt"
 )
 
-print("[INFO] Loading brain...")
-
 dataset = load_dataset(dataset_path)
-
-print(f"[INFO] Loaded {len(dataset)} questions.")
-
-print("[INFO] Training TF-IDF model...")
 
 vectorizer, X = train_tfidf_vectorizer(dataset)
 
-print("[INFO] Brain is ready!\n")
+print(Fore.CYAN + f"[MODEL] Brain ready - {len(dataset)} questions loaded")
 
 
 
