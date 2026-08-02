@@ -1,30 +1,3 @@
-"""
-F.R.I.D.A.Y - Voice Assistant with Emotion-Aware Speech
---------------------------------------------------------
-Complete, working version of the original script.
-
-Bugs fixed vs. the version you pasted:
-
-1. `track_emotion_phrases(text)` was CALLED in speakbasic() but never
-   DEFINED anywhere in the file - this would crash with a NameError
-   every single time speak() ran. Replaced with the real keyword
-   detector, detect_emotion().
-2. `detect_emotion()` used `word in text_lower`, so "sad" matched
-   inside "saddle". Now uses word-boundary regex.
-3. `get_emotion()` had duplicate/unreachable elif branches (two
-   `0.5<=sentiment<0.6` ranges, two `-0.1<sentiment<0.05` ranges) -
-   the second branch in each pair could never run. Ranges are now
-   unique, non-overlapping, and cover -1.0 to 1.0.
-4. The second number in each emotion tuple is used as pyttsx3's
-   `volume`, which must be between 0.0 and 1.0 - the original had
-   values like 1.5 and 1.4, which are invalid. All volumes are now
-   clamped to that range.
-5. Keyword lists expanded from a single word per emotion to dozens
-   of synonyms/phrases per emotion (see comments below).
-
-Everything else (speak, speakbasic, print_animated_message, threading
-setup) is unchanged in structure/behavior from your version.
-"""
 
 import re
 import sys
@@ -34,9 +7,7 @@ import pyttsx3
 from textblob import TextBlob
 
 
-# ----------------------------------------------------------------------
 # 1. KEYWORD DICTIONARIES
-# ----------------------------------------------------------------------
 love_keywords = [
     'love', 'in love', 'loving', 'romance', 'romantic', 'affection',
     'affectionate', 'passion', 'passionate', 'adoration', 'adore',
@@ -347,9 +318,7 @@ EMOTION_KEYWORDS = {
 }
 
 
-# ----------------------------------------------------------------------
 # 2. COMPILE WORD-BOUNDARY PATTERNS (fixes the "sad" -> "saddle" bug)
-# ----------------------------------------------------------------------
 def _build_patterns(keyword_dict):
     compiled = {}
     for emotion, phrases in keyword_dict.items():
@@ -367,9 +336,7 @@ def _build_patterns(keyword_dict):
 EMOTION_PATTERNS = _build_patterns(EMOTION_KEYWORDS)
 
 
-# ----------------------------------------------------------------------
 # 3. KEYWORD-BASED DETECTION (replaces the undefined track_emotion_phrases)
-# ----------------------------------------------------------------------
 def detect_emotion(text):
     """Return the first matching emotion category, or 'unknown'."""
     text_lower = text.lower()
@@ -379,9 +346,7 @@ def detect_emotion(text):
     return "unknown"
 
 
-# ----------------------------------------------------------------------
 # 4. SENTIMENT-SCORE-BASED DETECTION
-# ----------------------------------------------------------------------
 # Each tuple is (rate_wpm, volume). volume is clamped to pyttsx3's
 # valid 0.0-1.0 range (your original had 1.5, 1.4, etc. which pyttsx3
 # would reject or silently misbehave on).
@@ -420,9 +385,7 @@ def get_emotion(sentiment):
     return "neutral", (140, 0.65)
 
 
-# ----------------------------------------------------------------------
 # 5. SPEECH / DISPLAY
-# ----------------------------------------------------------------------
 def print_animated_message(message):
     for char in message:
         sys.stdout.write(char)
