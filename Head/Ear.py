@@ -71,5 +71,3 @@ def listener():
                 print(Fore.RED + f"[EAR] Unexpected Error : {e}")
 
 
-while True:
-    listener()
