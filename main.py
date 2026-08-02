@@ -3,12 +3,21 @@ from colorama import Fore, init
 from Head.Mouth import *
 from Head.Ear import *
 from Head.brain import *
+import random
+import time
 
 from Functions.wish import wish
 from Functions.welcome import welcome
 
 from automation.open import open
 from automation.close import close
+from Functions.check_online_offline import internet_status
+from friday.fspeak import Fspeak
+from friday.f2speak import speak
+
+from Functions.random_advice import get_random_advice
+from Functions import proactive_advice
+from Functions.proactive_advice import start_advice_thread
 
 from Data.dlg_data.dlg import *
 
@@ -16,7 +25,6 @@ init(autoreset=True)
 
 
 # Command Input
-
 
 def get_command():
 
@@ -47,7 +55,6 @@ def get_command():
     )
 
     return spoken
-
 
 
 # Sleep Words
@@ -87,7 +94,37 @@ def jarvis():
 
     wish()
 
+    start_advice_thread()
+
     while True:
+
+        # Proactive Advice
+
+        if proactive_advice.advice_pending:
+
+            try:
+
+                advice = get_random_advice()
+
+                print(
+                    Fore.BLUE +
+                    f"[ADVICE] {advice}"
+                )
+
+                if internet_status():
+                    speak(advice)
+                else:
+                    Fspeak(advice)
+
+            except Exception as e:
+
+                print(
+                    Fore.RED +
+                    f"[ADVICE ERROR] {e}"
+                )
+
+            proactive_advice.advice_pending = False
+
 
         print(
             Fore.GREEN +
@@ -101,7 +138,18 @@ def jarvis():
 
         wake = wake.lower().strip()
 
-        if "habibi" not in wake:
+        # Wake Word Variations
+
+        WAKE_WORDS = [
+            "habibi",
+            "hubby",
+            "hobby",
+            "habiby",
+            "hey bibi",
+            "hey baby"
+        ]
+
+        if not any(word in wake for word in WAKE_WORDS):
             continue
 
         print(
@@ -191,4 +239,27 @@ print(
     "[JARVIS] main.py Loaded Successfully."
 )
 
-jarvis()
+
+def check_jarvis():
+
+    if internet_status():
+
+        print(Fore.GREEN + "[SYSTEM] Online Mode")
+
+        x = random.choice(online_dlg)
+
+        speak(x)
+
+    else:
+
+        print(Fore.YELLOW + "[SYSTEM] Offline Mode")
+
+        x = random.choice(offline_dlg)
+
+        Fspeak(x)
+
+    jarvis()
+
+
+if __name__ == "__main__":
+    check_jarvis()
