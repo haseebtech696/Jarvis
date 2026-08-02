@@ -542,3 +542,47 @@ playdlg = [
     "The song is playing now.",
     "Ready to entertain you."
 ]
+offline_dlg = [
+    "Your system is offline right now, so Jarvis is sleeping. I am Friday, your offline assistant.",
+    "No internet connection detected. Jarvis is taking a short nap while I handle things offline.",
+    "I'm Friday, your offline assistant. Jarvis will wake up as soon as you're back online.",
+    "Offline mode is active. Jarvis isn't available at the moment, but I'm here to help.",
+    "The network seems unavailable. Until it's restored, I'll be your offline companion.",
+    "Jarvis has gone into offline sleep mode. Friday is now at your service.",
+    "Internet access is currently unavailable. Don't worry, I'm ready to assist with offline tasks.",
+    "Looks like we're disconnected. Jarvis is resting, but Friday is fully operational.",
+    "Connection lost. Switching control to Friday, your offline assistant.",
+    "Jarvis requires an internet connection for advanced features. Until then, I'm here for you.",
+    "Welcome to offline mode. Friday has taken over while Jarvis is unavailable.",
+    "The internet is taking a break, so Jarvis is too. Friday is standing by.",
+    "Offline mode detected. I'll do my best to assist until Jarvis comes back online.",
+    "Your system is currently offline. Friday is active and ready to help.",
+    "No online services are available right now. Friday is handling local operations.",
+    "Jarvis is temporarily unavailable because there's no internet connection. Friday is here instead.",
+    "We're running offline at the moment. Feel free to ask me anything I can handle locally.",
+    "The network is unreachable. Jarvis is sleeping peacefully while Friday keeps watch.",
+    "Offline assistant activated. Friday is now in command until the connection returns.",
+    "Internet connection not found. Jarvis is resting, but Friday is always ready to assist."
+]
+online_dlg = [
+    "Welcome back! The internet connection has been restored. Jarvis is now online and ready to assist you.",
+    "Connection established. I'm Friday, your offline assistant, and Jarvis is standing by for anything you need.",
+    "Great news! Jarvis is awake and fully operational. I'll continue handling local tasks while Jarvis manages everything online.",
+    "You're back online. Jarvis is now available with full capabilities. How can we help you today?",
+    "Network connection detected. Friday is here, and Jarvis is ready to take over whenever you need advanced assistance.",
+    "Excellent! Online mode is active. Jarvis is now connected and prepared to assist you.",
+    "Internet access has been restored. Jarvis is back from his short nap and ready for action.",
+    "Welcome online! I'm Friday, your local assistant, while Jarvis is ready to answer your questions and perform online tasks.",
+    "Jarvis is now connected to the internet and fully operational. What would you like to do?",
+    "The connection is stable. Friday is monitoring locally, and Jarvis is ready for your commands.",
+    "Online services are available again. Jarvis is standing by and waiting for your instructions.",
+    "Everything is connected. Jarvis is online and ready to help with your requests.",
+    "Connection restored successfully. Friday remains at your side, and Jarvis is prepared for anything requiring internet access.",
+    "The network is back. Jarvis has resumed full functionality and is ready to assist.",
+    "Internet connection confirmed. Jarvis is online, fully awake, and ready to work alongside me.",
+    "Good to see the connection is back. Jarvis is now available with all online features enabled.",
+    "Online mode activated. Jarvis is connected and waiting for your next command.",
+    "The internet is available once again. Jarvis is fully operational, and I'm here to support him.",
+    "Jarvis is now online and connected to all required services. Just say the word.",
+    "Connection successful. I'm Friday, your offline assistant, and Jarvis is now ready to assist you with everything online."
+]
